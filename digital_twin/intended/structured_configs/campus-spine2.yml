@@ -1,0 +1,220 @@
+aaa_root:
+  disabled: true
+config_end: true
+daemon_terminattr:
+  cvaddrs:
+  - 192.168.0.5:9910
+  cvauth:
+    method: token
+    token_file: /tmp/token
+  cvsourceintf: Management1
+  cvvrf: default
+  disable_aaa: true
+  ingestexclude: /Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
+enable_password:
+  disabled: true
+eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
+  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  -taillogs\n no shutdown\n"
+ethernet_interfaces:
+- name: Ethernet1
+  description: L2_campus-leaf1_Ethernet50/1
+  shutdown: false
+  channel_group:
+    id: 1
+    mode: active
+  metadata:
+    peer: campus-leaf1
+    peer_interface: Ethernet50/1
+    peer_type: leaf
+- name: Ethernet2
+  description: L2_campus-leaf2_Ethernet50/1
+  shutdown: false
+  channel_group:
+    id: 1
+    mode: active
+  metadata:
+    peer: campus-leaf2
+    peer_interface: Ethernet50/1
+    peer_type: leaf
+- name: Ethernet3
+  description: L2_campus-leaf3_Ethernet50/1
+  shutdown: false
+  channel_group:
+    id: 3
+    mode: active
+  metadata:
+    peer: campus-leaf3
+    peer_interface: Ethernet50/1
+    peer_type: leaf
+- name: Ethernet4
+  description: L2_campus-leaf4_Ethernet50/1
+  shutdown: false
+  channel_group:
+    id: 3
+    mode: active
+  metadata:
+    peer: campus-leaf4
+    peer_interface: Ethernet50/1
+    peer_type: leaf
+- name: Ethernet10
+  description: P2P_dc1-bord1_Ethernet6
+  shutdown: false
+  speed: 100g
+  mtu: 9214
+  ip_address: 10.255.1.75/31
+  metadata:
+    peer: dc1-bord1
+    peer_interface: Ethernet6
+    peer_type: other
+    validate_state: false
+  switchport:
+    enabled: false
+- name: Ethernet11
+  description: P2P_dc1-bord2_Ethernet8
+  shutdown: false
+  speed: 100g
+  mtu: 9214
+  ip_address: 10.255.1.79/31
+  metadata:
+    peer: dc1-bord2
+    peer_interface: Ethernet8
+    peer_type: other
+    validate_state: false
+  switchport:
+    enabled: false
+hostname: campus-spine2
+ip_name_server:
+  vrfs:
+  - name: default
+    servers:
+    - ip_address: 169.254.169.254
+ip_routing: true
+local_users:
+- name: cvpadmin
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$cmJdDbUw4kLx0dD7$RsIxHRKYhsdvauZqf.HedyclaQzfFNUGsPoi19XoFLfWTZL9tDB/jTFeBcpclcie7D3KRv0QZcgrkzNYXu8zl0
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 10.3.255.2/32
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: default
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: default
+  ip_address: 192.168.0.27/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: 750-X3
+  fabric_name: CAMPUS_FABRIC
+  cv_tags:
+    device_tags:
+    - name: topology_hint_fabric
+      value: CAMPUS_FABRIC
+    - name: topology_hint_type
+      value: spine
+  digital_twin:
+    environment: act
+    node_type: veos
+    ip_addr: 192.168.0.27/24
+    version: 4.33.3M
+    username: cvpadmin
+    password: cvp123!
+    internet_access: true
+ntp:
+  servers:
+  - name: time.google.com
+    preferred: true
+  vrf: default
+port_channel_interfaces:
+- name: Port-Channel1
+  description: L2_CAMPUS_LEAF_PAIR1_Port-Channel491
+  shutdown: false
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+- name: Port-Channel3
+  description: L2_CAMPUS_LEAF_PAIR2_Port-Channel491
+  shutdown: false
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+prefix_lists:
+- name: PL-LOOPBACKS-EVPN-OVERLAY
+  sequence_numbers:
+  - sequence: 10
+    action: permit 10.3.255.0/24 eq 32
+route_maps:
+- name: RM-CONN-2-BGP
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    match:
+    - ip address prefix-list PL-LOOPBACKS-EVPN-OVERLAY
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '65300'
+  router_id: 10.3.255.2
+  maximum_paths:
+    paths: 4
+  updates:
+    wait_install: true
+  bgp:
+    default:
+      ipv4_unicast: false
+  peer_groups:
+  - name: IPv4-UNDERLAY-PEERS
+    metadata:
+      type: ipv4
+    send_community: all
+    maximum_routes: 256000
+  neighbors:
+  - ip_address: 10.255.1.74
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65103'
+    metadata:
+      peer: dc1-bord1
+    description: dc1-bord1
+  - ip_address: 10.255.1.78
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65103'
+    metadata:
+      peer: dc1-bord2
+    description: dc1-bord2
+  redistribute:
+    connected:
+      enabled: true
+      route_map: RM-CONN-2-BGP
+  address_family_ipv4:
+    peer_groups:
+    - name: IPv4-UNDERLAY-PEERS
+      activate: true
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: none
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: default
+  ip_routing: false

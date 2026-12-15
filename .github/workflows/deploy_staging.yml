@@ -1,0 +1,55 @@
+---
+name: Staging - Build DT, Deploy On-Prem, ANTA
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: Staging Pipeline
+    runs-on: self-hosted
+    env:
+      CVP_SERVER: ${{ secrets.CVP_SERVER }}
+      CVP_TOKEN: ${{ secrets.CVP_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml --force
+
+      - name: Build digital twin configs
+        run: ansible-playbook -i inventory.yml playbooks/build_dt.yml
+
+      - name: Deploy to on-prem CVP
+        run: ansible-playbook -i inventory.yml playbooks/deploy_onprem.yml
+
+      - name: Run ANTA validation
+        run: ansible-playbook -i inventory.yml playbooks/anta.yml
+
+      - name: Post step summary
+        if: always()
+        run: |
+          echo "## Staging Pipeline Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Step | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Build DT | ${{ steps.build.outcome || 'completed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Deploy On-Prem | ${{ steps.deploy.outcome || 'completed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| ANTA Validation | ${{ steps.anta.outcome || 'completed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY

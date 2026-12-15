@@ -1,0 +1,24 @@
+---
+# ===========================
+# Campus Network Services
+# ===========================
+
+tenants:
+  - name: AY_LAB_TENANT
+    l2vlans:
+      - id: 10
+        name: Web
+        tags:
+          - web
+      - id: 20
+        name: App
+        tags:
+          - app
+      - id: 30
+        name: Dev
+        tags:
+          - dev
+      - id: 40
+        name: Test
+        tags:
+          - test

@@ -1,0 +1,46 @@
+---
+# ===========================
+# Campus Connected Endpoints / Network Ports
+# ===========================
+
+port_profiles:
+  - profile: PP_ACCESS_VLAN10
+    mode: access
+    vlans: "10"
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: enabled
+
+  - profile: PP_ACCESS_VLAN20
+    mode: access
+    vlans: "20"
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: enabled
+
+  - profile: PP_TRUNK
+    mode: trunk
+    vlans: "10,20,30,40"
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: enabled
+
+servers:
+  - name: campus-ap1
+    adapters:
+      - endpoint_ports:
+          - Eth1
+        switch_ports:
+          - Ethernet11
+        switches:
+          - campus-leaf1
+        profile: PP_TRUNK
+        description: Campus AP 1
+
+  - name: campus-ap2
+    adapters:
+      - endpoint_ports:
+          - Eth1
+        switch_ports:
+          - Ethernet11
+        switches:
+          - campus-leaf3
+        profile: PP_TRUNK
+        description: Campus AP 2

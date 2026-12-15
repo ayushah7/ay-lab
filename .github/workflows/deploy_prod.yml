@@ -1,0 +1,52 @@
+---
+name: Production - Deploy to CVaaS
+
+on:
+  release:
+    types:
+      - published
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy-prod:
+    name: Deploy to CVaaS
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml --force
+
+      - name: Write CVaaS token
+        run: echo "${{ secrets.CVAAS_TOKEN }}" > /tmp/cvaas-token
+
+      - name: Build configs
+        run: ansible-playbook -i inventory.yml playbooks/build.yml
+
+      - name: Deploy to CVaaS
+        run: ansible-playbook -i inventory.yml playbooks/deploy_cvp.yml
+
+      - name: Post deployment summary
+        if: always()
+        run: |
+          echo "## Production Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Release:** ${{ github.event.release.tag_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**CVaaS:** cv-prod-us-4.arista.io" >> $GITHUB_STEP_SUMMARY
+          echo "**Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+
+      - name: Cleanup token
+        if: always()
+        run: rm -f /tmp/cvaas-token

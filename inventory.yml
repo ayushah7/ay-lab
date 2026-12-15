@@ -1,0 +1,106 @@
+---
+AY_LAB:
+  children:
+
+    # =============================
+    # DC1 - eBGP L3LS EVPN/VXLAN
+    # =============================
+    DC1:
+      children:
+        DC1_FABRIC:
+          children:
+            DC1_SPINES:
+              hosts:
+                dc1-spine1:
+                  ansible_host: 192.168.0.10
+                dc1-spine2:
+                  ansible_host: 192.168.0.11
+            DC1_L3_LEAFS:
+              hosts:
+                dc1-leaf1:
+                  ansible_host: 192.168.0.12
+                dc1-leaf2:
+                  ansible_host: 192.168.0.13
+                dc1-leaf3:
+                  ansible_host: 192.168.0.14
+                dc1-leaf4:
+                  ansible_host: 192.168.0.15
+                dc1-bord1:
+                  ansible_host: 192.168.0.16
+                dc1-bord2:
+                  ansible_host: 192.168.0.17
+            DC1_L2_LEAFS:
+              hosts:
+                dc1-oleaf1:
+                  ansible_host: 192.168.0.18
+                dc1-oleaf2:
+                  ansible_host: 192.168.0.19
+        DC1_NETWORK_SERVICES:
+          children:
+            DC1_L3_LEAFS:
+            DC1_L2_LEAFS:
+        DC1_NETWORK_PORTS:
+          children:
+            DC1_L3_LEAFS:
+            DC1_L2_LEAFS:
+
+    # =============================
+    # DC2 - eBGP L3LS EVPN/VXLAN
+    # =============================
+    DC2:
+      children:
+        DC2_FABRIC:
+          children:
+            DC2_SPINES:
+              hosts:
+                dc2-spine1:
+                  ansible_host: 192.168.0.20
+                dc2-spine2:
+                  ansible_host: 192.168.0.21
+            DC2_LEAFS:
+              hosts:
+                dc2-leaf1:
+                  ansible_host: 192.168.0.22
+                dc2-leaf2:
+                  ansible_host: 192.168.0.23
+                dc2-leaf3:
+                  ansible_host: 192.168.0.24
+                dc2-leaf4:
+                  ansible_host: 192.168.0.25
+        DC2_NETWORK_SERVICES:
+          children:
+            DC2_LEAFS:
+        DC2_NETWORK_PORTS:
+          children:
+            DC2_LEAFS:
+
+    # =============================
+    # Campus - L2LS
+    # =============================
+    CAMPUS:
+      children:
+        CAMPUS_FABRIC:
+          children:
+            CAMPUS_SPINES:
+              hosts:
+                campus-spine1:
+                  ansible_host: 192.168.0.26
+                campus-spine2:
+                  ansible_host: 192.168.0.27
+            CAMPUS_LEAFS:
+              hosts:
+                campus-leaf1:
+                  ansible_host: 192.168.0.28
+                campus-leaf2:
+                  ansible_host: 192.168.0.29
+                campus-leaf3:
+                  ansible_host: 192.168.0.30
+                campus-leaf4:
+                  ansible_host: 192.168.0.31
+        CAMPUS_NETWORK_SERVICES:
+          children:
+            CAMPUS_SPINES:
+            CAMPUS_LEAFS:
+        CAMPUS_NETWORK_PORTS:
+          children:
+            CAMPUS_LEAFS:

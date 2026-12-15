@@ -1,0 +1,69 @@
+---
+- name: Build Digital Twin - DC1
+  hosts: DC1_FABRIC
+  gather_facts: false
+  vars:
+    avd_digital_twin_mode: true
+    output_dir_name: "digital_twin/intended"
+    documentation_dir_name: "digital_twin/documentation"
+    cv_settings:
+      onprem_clusters:
+        - name: ACT_CV
+          servers:
+            - name: 192.168.0.5
+      terminattr:
+        ingestexclude: "/Sysdb/cell/1/agent,/Sysdb/cell/2/agent"
+        disable_aaa: true
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs and documentation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+
+- name: Build Digital Twin - DC2
+  hosts: DC2_FABRIC
+  gather_facts: false
+  vars:
+    avd_digital_twin_mode: true
+    output_dir_name: "digital_twin/intended"
+    documentation_dir_name: "digital_twin/documentation"
+    cv_settings:
+      onprem_clusters:
+        - name: ACT_CV
+          servers:
+            - name: 192.168.0.5
+      terminattr:
+        ingestexclude: "/Sysdb/cell/1/agent,/Sysdb/cell/2/agent"
+        disable_aaa: true
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs and documentation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+
+- name: Build Digital Twin - Campus
+  hosts: CAMPUS_FABRIC
+  gather_facts: false
+  vars:
+    avd_digital_twin_mode: true
+    output_dir_name: "digital_twin/intended"
+    documentation_dir_name: "digital_twin/documentation"
+    cv_settings:
+      onprem_clusters:
+        - name: ACT_CV
+          servers:
+            - name: 192.168.0.5
+      terminattr:
+        ingestexclude: "/Sysdb/cell/1/agent,/Sysdb/cell/2/agent"
+        disable_aaa: true
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs and documentation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen

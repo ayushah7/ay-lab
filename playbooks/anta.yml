@@ -1,0 +1,44 @@
+---
+# ANTA validation for all sites
+
+- name: ANTA Validation - DC1
+  hosts: DC1_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Run ANTA validation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_validate_state
+      vars:
+        save_catalog: true
+        anta_catalog_dir: "{{ inventory_dir }}/anta"
+
+- name: ANTA Validation - DC2
+  hosts: DC2_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Run ANTA validation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_validate_state
+      vars:
+        save_catalog: true
+        anta_catalog_dir: "{{ inventory_dir }}/anta"
+
+- name: ANTA Validation - Campus
+  hosts: CAMPUS_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Run ANTA validation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_validate_state
+      vars:
+        save_catalog: true
+        anta_catalog_dir: "{{ inventory_dir }}/anta"

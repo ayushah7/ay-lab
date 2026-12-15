@@ -1,0 +1,45 @@
+---
+# ===========================
+# DC2 Network Services
+# ===========================
+
+tenants:
+  - name: AY_LAB_TENANT
+    mac_vrf_vni_base: 10000
+    vrfs:
+      - name: PROD
+        vrf_vni: 10
+        vtep_diagnostic:
+          loopback: 10
+          loopback_ip_range: 10.255.10.0/27
+        svis:
+          - id: 10
+            name: Web
+            enabled: true
+            ip_address_virtual: 10.10.10.1/24
+            tags:
+              - web
+          - id: 20
+            name: App
+            enabled: true
+            ip_address_virtual: 10.10.20.1/24
+            tags:
+              - app
+      - name: DEV
+        vrf_vni: 11
+        vtep_diagnostic:
+          loopback: 11
+          loopback_ip_range: 10.255.11.0/27
+        svis:
+          - id: 30
+            name: Dev
+            enabled: true
+            ip_address_virtual: 10.10.30.1/24
+            tags:
+              - dev
+          - id: 40
+            name: Test
+            enabled: true
+            ip_address_virtual: 10.10.40.1/24
+            tags:
+              - test

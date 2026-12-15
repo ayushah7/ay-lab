@@ -1,0 +1,35 @@
+---
+# Build configs for all 3 sites
+
+- name: Build DC1 Configs
+  hosts: DC1_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs and documentation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+
+- name: Build DC2 Configs
+  hosts: DC2_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs and documentation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+
+- name: Build Campus Configs
+  hosts: CAMPUS_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs and documentation
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen

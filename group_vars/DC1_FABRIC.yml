@@ -1,0 +1,201 @@
+---
+# ===========================
+# DC1 - L3LS EVPN/VXLAN Fabric
+# ===========================
+
+fabric_name: DC1_FABRIC
+
+# Underlay & Overlay
+underlay_routing_protocol: ebgp
+overlay_routing_protocol: ebgp
+
+# Spine
+spine:
+  defaults:
+    platform: 7500R3
+    bgp_as: "65100"
+    loopback_ipv4_pool: 10.1.255.0/24
+  nodes:
+    - name: dc1-spine1
+      id: 1
+      mgmt_ip: 192.168.0.10/24
+    - name: dc1-spine2
+      id: 2
+      mgmt_ip: 192.168.0.11/24
+
+# L3 Leafs (includes border leafs)
+l3leaf:
+  defaults:
+    platform: 7050SX3-48YC8
+    loopback_ipv4_pool: 10.1.255.0/24
+    loopback_ipv4_offset: 2
+    vtep_loopback_ipv4_pool: 10.1.254.0/24
+    uplink_ipv4_pool: 10.1.0.0/24
+    uplink_switches:
+      - dc1-spine1
+      - dc1-spine2
+    uplink_interfaces:
+      - Ethernet49/1
+      - Ethernet50/1
+    mlag_interfaces:
+      - Ethernet55/1
+      - Ethernet56/1
+    mlag_peer_ipv4_pool: 10.1.253.0/24
+    mlag_peer_l3_ipv4_pool: 10.1.252.0/24
+    spanning_tree_mode: mstp
+    spanning_tree_priority: 4096
+    virtual_router_mac_address: 00:1c:73:00:dc:01
+  node_groups:
+    - group: DC1_LEAF_PAIR1
+      bgp_as: "65101"
+      nodes:
+        - name: dc1-leaf1
+          id: 3
+          mgmt_ip: 192.168.0.12/24
+          uplink_switch_interfaces:
+            - Ethernet1
+            - Ethernet1
+        - name: dc1-leaf2
+          id: 4
+          mgmt_ip: 192.168.0.13/24
+          uplink_switch_interfaces:
+            - Ethernet2
+            - Ethernet2
+    - group: DC1_LEAF_PAIR2
+      bgp_as: "65102"
+      nodes:
+        - name: dc1-leaf3
+          id: 5
+          mgmt_ip: 192.168.0.14/24
+          uplink_switch_interfaces:
+            - Ethernet3
+            - Ethernet3
+        - name: dc1-leaf4
+          id: 6
+          mgmt_ip: 192.168.0.15/24
+          uplink_switch_interfaces:
+            - Ethernet4
+            - Ethernet4
+    - group: DC1_BORDER_PAIR
+      bgp_as: "65103"
+      evpn_gateway:
+        evpn_l2:
+          enabled: true
+        evpn_l3:
+          enabled: true
+          inter_domain: true
+      nodes:
+        - name: dc1-bord1
+          id: 7
+          platform: 7280SR3-48YC8
+          mgmt_ip: 192.168.0.16/24
+          uplink_switch_interfaces:
+            - Ethernet5
+            - Ethernet5
+          evpn_gateway:
+            remote_peers:
+              - hostname: dc2-leaf1
+                bgp_as: "65201"
+                ip_address: 10.2.255.4
+              - hostname: dc2-leaf2
+                bgp_as: "65201"
+                ip_address: 10.2.255.5
+        - name: dc1-bord2
+          id: 8
+          platform: 7280SR3-48YC8
+          mgmt_ip: 192.168.0.17/24
+          uplink_switch_interfaces:
+            - Ethernet6
+            - Ethernet6
+          evpn_gateway:
+            remote_peers:
+              - hostname: dc2-leaf1
+                bgp_as: "65201"
+                ip_address: 10.2.255.4
+              - hostname: dc2-leaf2
+                bgp_as: "65201"
+                ip_address: 10.2.255.5
+
+# L2 Leafs (downstream of dc1-leaf3/4)
+l2leaf:
+  defaults:
+    platform: 720XP-48Y6
+    uplink_switches:
+      - dc1-leaf3
+      - dc1-leaf4
+    uplink_interfaces:
+      - Ethernet49/1
+      - Ethernet50/1
+    spanning_tree_mode: mstp
+    spanning_tree_priority: 16384
+  nodes:
+    - name: dc1-oleaf1
+      id: 9
+      mgmt_ip: 192.168.0.18/24
+      uplink_switch_interfaces:
+        - Ethernet7
+        - Ethernet7
+    - name: dc1-oleaf2
+      id: 10
+      mgmt_ip: 192.168.0.19/24
+      uplink_switch_interfaces:
+        - Ethernet8
+        - Ethernet8
+
+# DCI L3 Edge Links
+l3_edge:
+  p2p_links_ip_pools:
+    - name: DCI_DC1_TO_DC2
+      ipv4_pool: 10.255.1.0/24
+    - name: DCI_DC1_TO_CAMPUS
+      ipv4_pool: 10.255.1.64/26
+  p2p_links_profiles:
+    - name: DCI_DC1_DC2
+      ip_pool: DCI_DC1_TO_DC2
+      as:
+        - "65103"
+        - "65201"
+      include_in_underlay_protocol: true
+      mtu: 9214
+    - name: DCI_DC1_CAMPUS
+      ip_pool: DCI_DC1_TO_CAMPUS
+      as:
+        - "65103"
+        - "65300"
+      include_in_underlay_protocol: true
+      mtu: 9214
+  p2p_links:
+    # DC1 Border <-> DC2 Leafs
+    - id: 1
+      nodes: [dc1-bord1, dc2-leaf1]
+      interfaces: [Ethernet1, Ethernet7]
+      profile: DCI_DC1_DC2
+    - id: 2
+      nodes: [dc1-bord1, dc2-leaf2]
+      interfaces: [Ethernet2, Ethernet7]
+      profile: DCI_DC1_DC2
+    - id: 3
+      nodes: [dc1-bord2, dc2-leaf1]
+      interfaces: [Ethernet3, Ethernet8]
+      profile: DCI_DC1_DC2
+    - id: 4
+      nodes: [dc1-bord2, dc2-leaf2]
+      interfaces: [Ethernet4, Ethernet8]
+      profile: DCI_DC1_DC2
+    # DC1 Border <-> Campus Spines
+    - id: 5
+      nodes: [dc1-bord1, campus-spine1]
+      interfaces: [Ethernet5, Ethernet10]
+      profile: DCI_DC1_CAMPUS
+    - id: 6
+      nodes: [dc1-bord1, campus-spine2]
+      interfaces: [Ethernet6, Ethernet10]
+      profile: DCI_DC1_CAMPUS
+    - id: 7
+      nodes: [dc1-bord2, campus-spine1]
+      interfaces: [Ethernet7, Ethernet11]
+      profile: DCI_DC1_CAMPUS
+    - id: 8
+      nodes: [dc1-bord2, campus-spine2]
+      interfaces: [Ethernet8, Ethernet11]
+      profile: DCI_DC1_CAMPUS

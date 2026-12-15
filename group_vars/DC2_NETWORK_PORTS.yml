@@ -1,0 +1,49 @@
+---
+# ===========================
+# DC2 Connected Endpoints / Network Ports
+# ===========================
+
+port_profiles:
+  - profile: PP_SERVER
+    mode: trunk
+    vlans: "10,20,30,40"
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: enabled
+
+  - profile: PP_ACCESS
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: enabled
+
+servers:
+  - name: dc2-server1
+    adapters:
+      - endpoint_ports:
+          - Eth1
+          - Eth2
+        switch_ports:
+          - Ethernet11
+          - Ethernet11
+        switches:
+          - dc2-leaf1
+          - dc2-leaf2
+        profile: PP_SERVER
+        port_channel:
+          mode: active
+          description: DC2 Server 1
+
+  - name: dc2-server2
+    adapters:
+      - endpoint_ports:
+          - Eth1
+          - Eth2
+        switch_ports:
+          - Ethernet12
+          - Ethernet12
+        switches:
+          - dc2-leaf3
+          - dc2-leaf4
+        profile: PP_SERVER
+        port_channel:
+          mode: active
+          description: DC2 Server 2

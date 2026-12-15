@@ -1,0 +1,627 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
+  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  -taillogs\n no shutdown\n"
+ethernet_interfaces:
+- name: Ethernet55/1
+  description: MLAG_dc1-bord2_Ethernet55/1
+  shutdown: false
+  channel_group:
+    id: 551
+    mode: active
+  metadata:
+    peer: dc1-bord2
+    peer_interface: Ethernet55/1
+    peer_type: mlag_peer
+- name: Ethernet56/1
+  description: MLAG_dc1-bord2_Ethernet56/1
+  shutdown: false
+  channel_group:
+    id: 551
+    mode: active
+  metadata:
+    peer: dc1-bord2
+    peer_interface: Ethernet56/1
+    peer_type: mlag_peer
+- name: Ethernet49/1
+  description: P2P_dc1-spine1_Ethernet5
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.25/31
+  metadata:
+    peer: dc1-spine1
+    peer_interface: Ethernet5
+    peer_type: spine
+  switchport:
+    enabled: false
+- name: Ethernet50/1
+  description: P2P_dc1-spine2_Ethernet5
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.27/31
+  metadata:
+    peer: dc1-spine2
+    peer_interface: Ethernet5
+    peer_type: spine
+  switchport:
+    enabled: false
+- name: Ethernet1
+  description: P2P_dc2-leaf1_Ethernet7
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.255.1.0/31
+  metadata:
+    peer: dc2-leaf1
+    peer_interface: Ethernet7
+    peer_type: other
+  switchport:
+    enabled: false
+- name: Ethernet2
+  description: P2P_dc2-leaf2_Ethernet7
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.255.1.2/31
+  metadata:
+    peer: dc2-leaf2
+    peer_interface: Ethernet7
+    peer_type: other
+  switchport:
+    enabled: false
+- name: Ethernet5
+  description: P2P_campus-spine1_Ethernet10
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.255.1.72/31
+  metadata:
+    peer: campus-spine1
+    peer_interface: Ethernet10
+    peer_type: other
+  switchport:
+    enabled: false
+- name: Ethernet6
+  description: P2P_campus-spine2_Ethernet10
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.255.1.74/31
+  metadata:
+    peer: campus-spine2
+    peer_interface: Ethernet10
+    peer_type: other
+  switchport:
+    enabled: false
+hostname: dc1-bord1
+ip_igmp_snooping:
+  globally_enabled: true
+ip_name_server:
+  vrfs:
+  - name: default
+    servers:
+    - ip_address: 169.254.169.254
+ip_routing: true
+ip_virtual_router_mac_address: 00:1c:73:00:dc:01
+local_users:
+- name: cvpadmin
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$cmJdDbUw4kLx0dD7$RsIxHRKYhsdvauZqf.HedyclaQzfFNUGsPoi19XoFLfWTZL9tDB/jTFeBcpclcie7D3KRv0QZcgrkzNYXu8zl0
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 10.1.255.9/32
+- name: Loopback1
+  description: VXLAN_TUNNEL_SOURCE
+  shutdown: false
+  ip_address: 10.1.254.9/32
+- name: Loopback11
+  description: DIAG_VRF_DEV
+  shutdown: false
+  vrf: DEV
+  ip_address: 10.255.11.9/32
+- name: Loopback10
+  description: DIAG_VRF_PROD
+  shutdown: false
+  vrf: PROD
+  ip_address: 10.255.10.9/32
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: default
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: default
+  ip_address: 192.168.0.16/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: 7280SR3-48YC8
+  fabric_name: DC1_FABRIC
+  cv_tags:
+    device_tags:
+    - name: topology_hint_fabric
+      value: DC1_FABRIC
+    - name: topology_hint_type
+      value: leaf
+    - name: topology_hint_rack
+      value: DC1_BORDER_PAIR
+mlag_configuration:
+  domain_id: DC1_BORDER_PAIR
+  local_interface: Vlan4094
+  peer_address: 10.1.253.13
+  peer_link: Port-Channel551
+  reload_delay_mlag: '300'
+  reload_delay_non_mlag: '330'
+ntp:
+  servers:
+  - name: time.google.com
+    preferred: true
+  vrf: default
+port_channel_interfaces:
+- name: Port-Channel551
+  description: MLAG_dc1-bord2_Port-Channel551
+  shutdown: false
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      groups:
+      - MLAG
+prefix_lists:
+- name: PL-LOOPBACKS-EVPN-OVERLAY
+  sequence_numbers:
+  - sequence: 10
+    action: permit 10.1.255.0/24 eq 32
+  - sequence: 20
+    action: permit 10.1.254.0/24 eq 32
+- name: PL-MLAG-PEER-VRFS
+  sequence_numbers:
+  - sequence: 10
+    action: permit 10.1.252.12/31
+route_maps:
+- name: RM-MLAG-PEER-IN
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    description: Make routes learned over MLAG Peer-link less preferred on spines to ensure optimal routing
+    set:
+    - origin incomplete
+- name: RM-CONN-2-BGP
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    match:
+    - ip address prefix-list PL-LOOPBACKS-EVPN-OVERLAY
+- name: RM-CONN-2-BGP-VRFS
+  sequence_numbers:
+  - sequence: 10
+    type: deny
+    match:
+    - ip address prefix-list PL-MLAG-PEER-VRFS
+  - sequence: 20
+    type: permit
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '65103'
+  router_id: 10.1.255.9
+  maximum_paths:
+    paths: 4
+  updates:
+    wait_install: true
+  bgp:
+    default:
+      ipv4_unicast: false
+  peer_groups:
+  - name: MLAG-IPv4-UNDERLAY-PEER
+    metadata:
+      type: ipv4
+    remote_as: '65103'
+    description: dc1-bord2
+    next_hop_self: true
+    send_community: all
+    maximum_routes: 256000
+    route_map_in: RM-MLAG-PEER-IN
+  - name: IPv4-UNDERLAY-PEERS
+    metadata:
+      type: ipv4
+    send_community: all
+    maximum_routes: 256000
+  - name: EVPN-OVERLAY-PEERS
+    metadata:
+      type: evpn
+    update_source: Loopback0
+    bfd: true
+    ebgp_multihop: 3
+    send_community: all
+    maximum_routes: 0
+  - name: EVPN-OVERLAY-CORE
+    metadata:
+      type: evpn
+    update_source: Loopback0
+    bfd: true
+    ebgp_multihop: 15
+    send_community: all
+    maximum_routes: 0
+  neighbors:
+  - ip_address: 10.1.252.13
+    peer_group: MLAG-IPv4-UNDERLAY-PEER
+    metadata:
+      peer: dc1-bord2
+    description: dc1-bord2_Vlan4093
+  - ip_address: 10.1.0.24
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65100'
+    metadata:
+      peer: dc1-spine1
+    description: dc1-spine1_Ethernet5
+  - ip_address: 10.1.0.26
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65100'
+    metadata:
+      peer: dc1-spine2
+    description: dc1-spine2_Ethernet5
+  - ip_address: 10.1.255.1
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65100'
+    metadata:
+      peer: dc1-spine1
+    description: dc1-spine1_Loopback0
+  - ip_address: 10.1.255.2
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65100'
+    metadata:
+      peer: dc1-spine2
+    description: dc1-spine2_Loopback0
+  - ip_address: 10.2.255.4
+    peer_group: EVPN-OVERLAY-CORE
+    remote_as: '65201'
+    metadata:
+      peer: dc2-leaf1
+    description: dc2-leaf1
+  - ip_address: 10.2.255.5
+    peer_group: EVPN-OVERLAY-CORE
+    remote_as: '65201'
+    metadata:
+      peer: dc2-leaf2
+    description: dc2-leaf2
+  - ip_address: 10.255.1.1
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65201'
+    metadata:
+      peer: dc2-leaf1
+    description: dc2-leaf1
+  - ip_address: 10.255.1.3
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65201'
+    metadata:
+      peer: dc2-leaf2
+    description: dc2-leaf2
+  - ip_address: 10.255.1.73
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65300'
+    metadata:
+      peer: campus-spine1
+    description: campus-spine1
+  - ip_address: 10.255.1.75
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65300'
+    metadata:
+      peer: campus-spine2
+    description: campus-spine2
+  redistribute:
+    connected:
+      enabled: true
+      route_map: RM-CONN-2-BGP
+  vlans:
+  - id: 30
+    metadata:
+      tenants:
+      - AY_LAB_TENANT
+    rd: 10.1.255.9:10030
+    rd_evpn_domain:
+      domain: remote
+      rd: 10.1.255.9:10030
+    route_targets:
+      both:
+      - 10030:10030
+      import_export_evpn_domains:
+      - domain: remote
+        route_target: 10030:10030
+    redistribute_routes:
+    - learned
+  - id: 40
+    metadata:
+      tenants:
+      - AY_LAB_TENANT
+    rd: 10.1.255.9:10040
+    rd_evpn_domain:
+      domain: remote
+      rd: 10.1.255.9:10040
+    route_targets:
+      both:
+      - 10040:10040
+      import_export_evpn_domains:
+      - domain: remote
+        route_target: 10040:10040
+    redistribute_routes:
+    - learned
+  - id: 10
+    metadata:
+      tenants:
+      - AY_LAB_TENANT
+    rd: 10.1.255.9:10010
+    rd_evpn_domain:
+      domain: remote
+      rd: 10.1.255.9:10010
+    route_targets:
+      both:
+      - 10010:10010
+      import_export_evpn_domains:
+      - domain: remote
+        route_target: 10010:10010
+    redistribute_routes:
+    - learned
+  - id: 20
+    metadata:
+      tenants:
+      - AY_LAB_TENANT
+    rd: 10.1.255.9:10020
+    rd_evpn_domain:
+      domain: remote
+      rd: 10.1.255.9:10020
+    route_targets:
+      both:
+      - 10020:10020
+      import_export_evpn_domains:
+      - domain: remote
+        route_target: 10020:10020
+    redistribute_routes:
+    - learned
+  address_family_evpn:
+    neighbor_default:
+      next_hop_self_received_evpn_routes:
+        enable: true
+        inter_domain: true
+    peer_groups:
+    - name: EVPN-OVERLAY-PEERS
+      activate: true
+    - name: EVPN-OVERLAY-CORE
+      activate: true
+      domain_remote: true
+  address_family_ipv4:
+    peer_groups:
+    - name: MLAG-IPv4-UNDERLAY-PEER
+      activate: true
+    - name: IPv4-UNDERLAY-PEERS
+      activate: true
+    - name: EVPN-OVERLAY-PEERS
+      activate: false
+    - name: EVPN-OVERLAY-CORE
+      activate: false
+  vrfs:
+  - name: DEV
+    rd: 10.1.255.9:11
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - '11:11'
+      export:
+      - address_family: evpn
+        route_targets:
+        - '11:11'
+    router_id: 10.1.255.9
+    updates:
+      wait_install: true
+    neighbors:
+    - ip_address: 10.1.252.13
+      peer_group: MLAG-IPv4-UNDERLAY-PEER
+      description: dc1-bord2_Vlan3010
+    redistribute:
+      connected:
+        enabled: true
+        route_map: RM-CONN-2-BGP-VRFS
+  - name: PROD
+    rd: 10.1.255.9:10
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - '10:10'
+      export:
+      - address_family: evpn
+        route_targets:
+        - '10:10'
+    router_id: 10.1.255.9
+    updates:
+      wait_install: true
+    neighbors:
+    - ip_address: 10.1.252.13
+      peer_group: MLAG-IPv4-UNDERLAY-PEER
+      description: dc1-bord2_Vlan3009
+    redistribute:
+      connected:
+        enabled: true
+        route_map: RM-CONN-2-BGP-VRFS
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: mstp
+  mst_instances:
+  - id: '0'
+    priority: 4096
+  no_spanning_tree_vlan: 4093-4094
+transceiver_qsfp_default_mode_4x10: true
+virtual_source_nat_vrfs:
+- name: DEV
+  ip_address: 10.255.11.9
+- name: PROD
+  ip_address: 10.255.10.9
+vlan_interfaces:
+- name: Vlan4093
+  description: MLAG_L3
+  shutdown: false
+  ip_address: 10.1.252.12/31
+  mtu: 9214
+- name: Vlan4094
+  description: MLAG
+  shutdown: false
+  ip_address: 10.1.253.12/31
+  mtu: 9214
+  no_autostate: true
+- name: Vlan30
+  description: Dev
+  shutdown: false
+  vrf: DEV
+  ip_address_virtual: 10.10.30.1/24
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+    tags:
+    - dev
+- name: Vlan40
+  description: Test
+  shutdown: false
+  vrf: DEV
+  ip_address_virtual: 10.10.40.1/24
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+    tags:
+    - test
+- name: Vlan3010
+  description: MLAG_L3_VRF_DEV
+  shutdown: false
+  vrf: DEV
+  ip_address: 10.1.252.12/31
+  mtu: 9214
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+    type: underlay_peering
+- name: Vlan10
+  description: Web
+  shutdown: false
+  vrf: PROD
+  ip_address_virtual: 10.10.10.1/24
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+    tags:
+    - web
+- name: Vlan20
+  description: App
+  shutdown: false
+  vrf: PROD
+  ip_address_virtual: 10.10.20.1/24
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+    tags:
+    - app
+- name: Vlan3009
+  description: MLAG_L3_VRF_PROD
+  shutdown: false
+  vrf: PROD
+  ip_address: 10.1.252.12/31
+  mtu: 9214
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+    type: underlay_peering
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vlans:
+- id: 4093
+  name: MLAG_L3
+  trunk_groups:
+  - MLAG
+  metadata:
+    tenants:
+    - system
+- id: 4094
+  name: MLAG
+  trunk_groups:
+  - MLAG
+  metadata:
+    tenants:
+    - system
+- id: 30
+  name: Dev
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 40
+  name: Test
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 3010
+  name: MLAG_L3_VRF_DEV
+  trunk_groups:
+  - MLAG
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 10
+  name: Web
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 20
+  name: App
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 3009
+  name: MLAG_L3_VRF_PROD
+  trunk_groups:
+  - MLAG
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+vrfs:
+- name: default
+  ip_routing: false
+- name: DEV
+  ip_routing: true
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- name: PROD
+  ip_routing: true
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+vxlan_interface:
+  vxlan1:
+    description: dc1-bord1_VTEP
+    vxlan:
+      source_interface: Loopback1
+      udp_port: 4789
+      virtual_router_encapsulation_mac_address: mlag-system-id
+      vlans:
+      - id: 30
+        vni: 10030
+      - id: 40
+        vni: 10040
+      - id: 10
+        vni: 10010
+      - id: 20
+        vni: 10020
+      vrfs:
+      - name: DEV
+        vni: 11
+      - name: PROD
+        vni: 10

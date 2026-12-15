@@ -1,0 +1,113 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
+  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  -taillogs\n no shutdown\n"
+ethernet_interfaces:
+- name: Ethernet49/1
+  description: L2_dc1-leaf3_Ethernet8
+  shutdown: false
+  channel_group:
+    id: 491
+    mode: active
+  metadata:
+    peer: dc1-leaf3
+    peer_interface: Ethernet8
+    peer_type: l3leaf
+- name: Ethernet50/1
+  description: L2_dc1-leaf4_Ethernet8
+  shutdown: false
+  channel_group:
+    id: 491
+    mode: active
+  metadata:
+    peer: dc1-leaf4
+    peer_interface: Ethernet8
+    peer_type: l3leaf
+hostname: dc1-oleaf2
+ip_igmp_snooping:
+  globally_enabled: true
+ip_name_server:
+  vrfs:
+  - name: default
+    servers:
+    - ip_address: 169.254.169.254
+local_users:
+- name: cvpadmin
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$cmJdDbUw4kLx0dD7$RsIxHRKYhsdvauZqf.HedyclaQzfFNUGsPoi19XoFLfWTZL9tDB/jTFeBcpclcie7D3KRv0QZcgrkzNYXu8zl0
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: default
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: default
+  ip_address: 192.168.0.19/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: 720XP-48Y6
+  fabric_name: DC1_FABRIC
+  cv_tags:
+    device_tags:
+    - name: topology_hint_fabric
+      value: DC1_FABRIC
+    - name: topology_hint_type
+      value: leaf
+ntp:
+  servers:
+  - name: time.google.com
+    preferred: true
+  vrf: default
+port_channel_interfaces:
+- name: Port-Channel491
+  description: L2_DC1_LEAF_PAIR2_Port-Channel8
+  shutdown: false
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: 10,20,30,40
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: mstp
+  mst_instances:
+  - id: '0'
+    priority: 16384
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vlans:
+- id: 30
+  name: Dev
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 40
+  name: Test
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 10
+  name: Web
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+- id: 20
+  name: App
+  metadata:
+    tenants:
+    - AY_LAB_TENANT
+vrfs:
+- name: default
+  ip_routing: false

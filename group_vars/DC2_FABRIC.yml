@@ -1,0 +1,131 @@
+---
+# ===========================
+# DC2 - L3LS EVPN/VXLAN Fabric
+# ===========================
+
+fabric_name: DC2_FABRIC
+
+# Underlay & Overlay
+underlay_routing_protocol: ebgp
+overlay_routing_protocol: ebgp
+
+# Spines
+spine:
+  defaults:
+    platform: 7500R3
+    bgp_as: "65200"
+    loopback_ipv4_pool: 10.2.255.0/24
+  nodes:
+    - name: dc2-spine1
+      id: 1
+      mgmt_ip: 192.168.0.20/24
+    - name: dc2-spine2
+      id: 2
+      mgmt_ip: 192.168.0.21/24
+
+# L3 Leafs
+l3leaf:
+  defaults:
+    platform: 7050SX3-48YC8
+    loopback_ipv4_pool: 10.2.255.0/24
+    loopback_ipv4_offset: 2
+    uplink_ipv4_pool: 10.2.0.0/24
+    vtep_loopback_ipv4_pool: 10.2.254.0/24
+    uplink_switches:
+      - dc2-spine1
+      - dc2-spine2
+    uplink_interfaces:
+      - Ethernet49/1
+      - Ethernet50/1
+    mlag_interfaces:
+      - Ethernet55/1
+      - Ethernet56/1
+    mlag_peer_ipv4_pool: 10.2.253.0/24
+    mlag_peer_l3_ipv4_pool: 10.2.252.0/24
+    spanning_tree_mode: mstp
+    spanning_tree_priority: 4096
+    virtual_router_mac_address: 00:1c:73:00:dc:02
+  node_groups:
+    - group: DC2_LEAF_PAIR1
+      bgp_as: "65201"
+      evpn_gateway:
+        evpn_l2:
+          enabled: true
+        evpn_l3:
+          enabled: true
+          inter_domain: true
+      nodes:
+        - name: dc2-leaf1
+          id: 3
+          mgmt_ip: 192.168.0.22/24
+          uplink_switch_interfaces:
+            - Ethernet1
+            - Ethernet1
+          evpn_gateway:
+            remote_peers:
+              - hostname: dc1-bord1
+                bgp_as: "65103"
+                ip_address: 10.1.255.8
+              - hostname: dc1-bord2
+                bgp_as: "65103"
+                ip_address: 10.1.255.9
+        - name: dc2-leaf2
+          id: 4
+          mgmt_ip: 192.168.0.23/24
+          uplink_switch_interfaces:
+            - Ethernet2
+            - Ethernet2
+          evpn_gateway:
+            remote_peers:
+              - hostname: dc1-bord1
+                bgp_as: "65103"
+                ip_address: 10.1.255.8
+              - hostname: dc1-bord2
+                bgp_as: "65103"
+                ip_address: 10.1.255.9
+    - group: DC2_LEAF_PAIR2
+      bgp_as: "65202"
+      nodes:
+        - name: dc2-leaf3
+          id: 5
+          mgmt_ip: 192.168.0.24/24
+          uplink_switch_interfaces:
+            - Ethernet3
+            - Ethernet3
+        - name: dc2-leaf4
+          id: 6
+          mgmt_ip: 192.168.0.25/24
+          uplink_switch_interfaces:
+            - Ethernet4
+            - Ethernet4
+
+# DCI L3 Edge Links (DC2 side)
+l3_edge:
+  p2p_links_ip_pools:
+    - name: DCI_DC1_TO_DC2
+      ipv4_pool: 10.255.1.0/24
+  p2p_links_profiles:
+    - name: DCI_DC1_DC2
+      ip_pool: DCI_DC1_TO_DC2
+      as:
+        - "65103"
+        - "65201"
+      include_in_underlay_protocol: true
+      mtu: 9214
+  p2p_links:
+    - id: 1
+      nodes: [dc1-bord1, dc2-leaf1]
+      interfaces: [Ethernet1, Ethernet7]
+      profile: DCI_DC1_DC2
+    - id: 2
+      nodes: [dc1-bord1, dc2-leaf2]
+      interfaces: [Ethernet2, Ethernet7]
+      profile: DCI_DC1_DC2
+    - id: 3
+      nodes: [dc1-bord2, dc2-leaf1]
+      interfaces: [Ethernet3, Ethernet8]
+      profile: DCI_DC1_DC2
+    - id: 4
+      nodes: [dc1-bord2, dc2-leaf2]
+      interfaces: [Ethernet4, Ethernet8]
+      profile: DCI_DC1_DC2

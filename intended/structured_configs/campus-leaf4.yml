@@ -1,0 +1,147 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
+  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  -taillogs\n no shutdown\n"
+ethernet_interfaces:
+- name: Ethernet55/1
+  description: MLAG_campus-leaf3_Ethernet55/1
+  shutdown: false
+  channel_group:
+    id: 551
+    mode: active
+  metadata:
+    peer: campus-leaf3
+    peer_interface: Ethernet55/1
+    peer_type: mlag_peer
+- name: Ethernet56/1
+  description: MLAG_campus-leaf3_Ethernet56/1
+  shutdown: false
+  channel_group:
+    id: 551
+    mode: active
+  metadata:
+    peer: campus-leaf3
+    peer_interface: Ethernet56/1
+    peer_type: mlag_peer
+- name: Ethernet49/1
+  description: L2_campus-spine1_Ethernet4
+  shutdown: false
+  channel_group:
+    id: 491
+    mode: active
+  metadata:
+    peer: campus-spine1
+    peer_interface: Ethernet4
+    peer_type: spine
+- name: Ethernet50/1
+  description: L2_campus-spine2_Ethernet4
+  shutdown: false
+  channel_group:
+    id: 491
+    mode: active
+  metadata:
+    peer: campus-spine2
+    peer_interface: Ethernet4
+    peer_type: spine
+hostname: campus-leaf4
+ip_igmp_snooping:
+  globally_enabled: true
+ip_name_server:
+  vrfs:
+  - name: default
+    servers:
+    - ip_address: 169.254.169.254
+local_users:
+- name: cvpadmin
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$cmJdDbUw4kLx0dD7$RsIxHRKYhsdvauZqf.HedyclaQzfFNUGsPoi19XoFLfWTZL9tDB/jTFeBcpclcie7D3KRv0QZcgrkzNYXu8zl0
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: default
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: default
+  ip_address: 192.168.0.31/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: 720XP-48Y6
+  fabric_name: CAMPUS_FABRIC
+  cv_tags:
+    device_tags:
+    - name: topology_hint_fabric
+      value: CAMPUS_FABRIC
+    - name: topology_hint_type
+      value: leaf
+    - name: topology_hint_rack
+      value: CAMPUS_LEAF_PAIR2
+mlag_configuration:
+  domain_id: CAMPUS_LEAF_PAIR2
+  local_interface: Vlan4094
+  peer_address: 10.3.254.8
+  peer_link: Port-Channel551
+  reload_delay_mlag: '300'
+  reload_delay_non_mlag: '330'
+ntp:
+  servers:
+  - name: time.google.com
+    preferred: true
+  vrf: default
+port_channel_interfaces:
+- name: Port-Channel551
+  description: MLAG_campus-leaf3_Port-Channel551
+  shutdown: false
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      groups:
+      - MLAG
+- name: Port-Channel491
+  description: L2_campus-spine1_Port-Channel3
+  shutdown: false
+  mlag: 491
+  switchport:
+    enabled: true
+    mode: trunk
+    trunk:
+      allowed_vlan: none
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: mstp
+  mst_instances:
+  - id: '0'
+    priority: 16384
+  no_spanning_tree_vlan: '4094'
+transceiver_qsfp_default_mode_4x10: true
+vlan_interfaces:
+- name: Vlan4094
+  description: MLAG
+  shutdown: false
+  ip_address: 10.3.254.9/31
+  mtu: 9214
+  no_autostate: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vlans:
+- id: 4094
+  name: MLAG
+  trunk_groups:
+  - MLAG
+  metadata:
+    tenants:
+    - system
+vrfs:
+- name: default
+  ip_routing: false

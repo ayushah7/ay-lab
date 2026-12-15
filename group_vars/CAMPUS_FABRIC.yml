@@ -1,0 +1,136 @@
+---
+# ===========================
+# Campus - L2LS Fabric
+# ===========================
+
+fabric_name: CAMPUS_FABRIC
+
+# Spine (L3 distribution)
+spine:
+  defaults:
+    platform: 750-X3
+    bgp_as: "65300"
+    loopback_ipv4_pool: 10.3.255.0/24
+    spanning_tree_mode: mstp
+    spanning_tree_priority: 4096
+    mlag_interfaces:
+      - Ethernet55/1
+      - Ethernet56/1
+    mlag_peer_ipv4_pool: 10.3.253.0/24
+    mlag_peer_l3_ipv4_pool: 10.3.252.0/24
+  nodes:
+    - name: campus-spine1
+      id: 1
+      mgmt_ip: 192.168.0.26/24
+    - name: campus-spine2
+      id: 2
+      mgmt_ip: 192.168.0.27/24
+
+# Leaf (L2 access)
+leaf:
+  defaults:
+    platform: 720XP-48Y6
+    uplink_switches:
+      - campus-spine1
+      - campus-spine2
+    uplink_interfaces:
+      - Ethernet49/1
+      - Ethernet50/1
+    spanning_tree_mode: mstp
+    spanning_tree_priority: 16384
+    mlag_interfaces:
+      - Ethernet55/1
+      - Ethernet56/1
+    mlag_peer_ipv4_pool: 10.3.254.0/24
+  node_groups:
+    - group: CAMPUS_LEAF_PAIR1
+      nodes:
+        - name: campus-leaf1
+          id: 3
+          mgmt_ip: 192.168.0.28/24
+          uplink_switch_interfaces:
+            - Ethernet1
+            - Ethernet1
+        - name: campus-leaf2
+          id: 4
+          mgmt_ip: 192.168.0.29/24
+          uplink_switch_interfaces:
+            - Ethernet2
+            - Ethernet2
+    - group: CAMPUS_LEAF_PAIR2
+      nodes:
+        - name: campus-leaf3
+          id: 5
+          mgmt_ip: 192.168.0.30/24
+          uplink_switch_interfaces:
+            - Ethernet3
+            - Ethernet3
+        - name: campus-leaf4
+          id: 6
+          mgmt_ip: 192.168.0.31/24
+          uplink_switch_interfaces:
+            - Ethernet4
+            - Ethernet4
+
+# DCI L3 Edge Links (Campus spines <-> DC1 border leafs)
+l3_edge:
+  p2p_links_ip_pools:
+    - name: DCI_DC1_TO_CAMPUS
+      ipv4_pool: 10.255.1.64/26
+  p2p_links_profiles:
+    - name: DCI_PROFILE
+      speed: 100g
+      mtu: 9214
+  p2p_links:
+    - id: 5
+      nodes:
+        - dc1-bord1
+        - campus-spine1
+      interfaces:
+        - Ethernet5
+        - Ethernet10
+      ip_pool: DCI_DC1_TO_CAMPUS
+      profile: DCI_PROFILE
+      include_in_underlay_protocol: true
+      as:
+        - "65103"
+        - "65300"
+    - id: 6
+      nodes:
+        - dc1-bord1
+        - campus-spine2
+      interfaces:
+        - Ethernet6
+        - Ethernet10
+      ip_pool: DCI_DC1_TO_CAMPUS
+      profile: DCI_PROFILE
+      include_in_underlay_protocol: true
+      as:
+        - "65103"
+        - "65300"
+    - id: 7
+      nodes:
+        - dc1-bord2
+        - campus-spine1
+      interfaces:
+        - Ethernet7
+        - Ethernet11
+      ip_pool: DCI_DC1_TO_CAMPUS
+      profile: DCI_PROFILE
+      include_in_underlay_protocol: true
+      as:
+        - "65103"
+        - "65300"
+    - id: 8
+      nodes:
+        - dc1-bord2
+        - campus-spine2
+      interfaces:
+        - Ethernet8
+        - Ethernet11
+      ip_pool: DCI_DC1_TO_CAMPUS
+      profile: DCI_PROFILE
+      include_in_underlay_protocol: true
+      as:
+        - "65103"
+        - "65300"

@@ -1,0 +1,31 @@
+---
+# Onboard devices to CVaaS
+
+- name: Onboard All Sites to CVaaS
+  hosts: AY_LAB
+  gather_facts: false
+  vars:
+    cvaas_server: www.cv-prod-us-4.arista.io
+    cvaas_token: "{{ lookup('file', '/tmp/cvaas-token') }}"
+  tasks:
+    - name: Copy onboarding token to devices
+      arista.eos.eos_command:
+        commands:
+          - "bash timeout 10 bash -c 'echo {{ cvaas_token }} > /tmp/onboarding-token'"
+
+    - name: Configure TerminAttr for CVaaS
+      arista.eos.eos_config:
+        lines:
+          - "daemon TerminAttr"
+          - "exec /usr/bin/TerminAttr -cvaddr={{ cvaas_server }}:443 -cvauth=token-secure,/tmp/onboarding-token -cvvrf=default -disableaaa -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent -taillogs"
+        parents: []
+
+    - name: Verify TerminAttr is running
+      arista.eos.eos_command:
+        commands:
+          - show daemon TerminAttr
+      register: terminattr_status
+
+    - name: Display TerminAttr status
+      ansible.builtin.debug:
+        var: terminattr_status.stdout_lines

@@ -1,0 +1,56 @@
+---
+# Deploy configs to CVaaS (cv-prod-us-4)
+
+- name: Deploy to CVaaS - DC1
+  hosts: DC1_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+    - name: Deploy to CVaaS
+      ansible.builtin.import_role:
+        name: arista.avd.cv_deploy
+      vars:
+        cv_server: www.cv-prod-us-4.arista.io
+        cv_token: "{{ lookup('file', '/tmp/cvaas-token') }}"
+        cv_register_detailed_results: true
+
+- name: Deploy to CVaaS - DC2
+  hosts: DC2_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+    - name: Deploy to CVaaS
+      ansible.builtin.import_role:
+        name: arista.avd.cv_deploy
+      vars:
+        cv_server: www.cv-prod-us-4.arista.io
+        cv_token: "{{ lookup('file', '/tmp/cvaas-token') }}"
+        cv_register_detailed_results: true
+
+- name: Deploy to CVaaS - Campus
+  hosts: CAMPUS_FABRIC
+  gather_facts: false
+  tasks:
+    - name: Generate AVD structured configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_designs
+    - name: Generate device configs
+      ansible.builtin.import_role:
+        name: arista.avd.eos_cli_config_gen
+    - name: Deploy to CVaaS
+      ansible.builtin.import_role:
+        name: arista.avd.cv_deploy
+      vars:
+        cv_server: www.cv-prod-us-4.arista.io
+        cv_token: "{{ lookup('file', '/tmp/cvaas-token') }}"
+        cv_register_detailed_results: true

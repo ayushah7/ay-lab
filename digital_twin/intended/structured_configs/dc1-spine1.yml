@@ -1,0 +1,278 @@
+aaa_root:
+  disabled: true
+config_end: true
+daemon_terminattr:
+  cvaddrs:
+  - 192.168.0.5:9910
+  cvauth:
+    method: token
+    token_file: /tmp/token
+  cvsourceintf: Management1
+  cvvrf: default
+  disable_aaa: true
+  ingestexclude: /Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
+enable_password:
+  disabled: true
+eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
+  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
+  -taillogs\n no shutdown\n"
+ethernet_interfaces:
+- name: Ethernet1
+  description: P2P_dc1-leaf1_Ethernet49/1
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.8/31
+  metadata:
+    peer: dc1-leaf1
+    peer_interface: Ethernet49/1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet2
+  description: P2P_dc1-leaf2_Ethernet49/1
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.12/31
+  metadata:
+    peer: dc1-leaf2
+    peer_interface: Ethernet49/1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet3
+  description: P2P_dc1-leaf3_Ethernet49/1
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.16/31
+  metadata:
+    peer: dc1-leaf3
+    peer_interface: Ethernet49/1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet4
+  description: P2P_dc1-leaf4_Ethernet49/1
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.20/31
+  metadata:
+    peer: dc1-leaf4
+    peer_interface: Ethernet49/1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet5
+  description: P2P_dc1-bord1_Ethernet49/1
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.24/31
+  metadata:
+    peer: dc1-bord1
+    peer_interface: Ethernet49/1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet6
+  description: P2P_dc1-bord2_Ethernet49/1
+  shutdown: false
+  mtu: 9214
+  ip_address: 10.1.0.28/31
+  metadata:
+    peer: dc1-bord2
+    peer_interface: Ethernet49/1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+hostname: dc1-spine1
+ip_name_server:
+  vrfs:
+  - name: default
+    servers:
+    - ip_address: 169.254.169.254
+ip_routing: true
+local_users:
+- name: cvpadmin
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$cmJdDbUw4kLx0dD7$RsIxHRKYhsdvauZqf.HedyclaQzfFNUGsPoi19XoFLfWTZL9tDB/jTFeBcpclcie7D3KRv0QZcgrkzNYXu8zl0
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 10.1.255.1/32
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: default
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: default
+  ip_address: 192.168.0.10/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: 7500R3
+  fabric_name: DC1_FABRIC
+  cv_tags:
+    device_tags:
+    - name: topology_hint_fabric
+      value: DC1_FABRIC
+    - name: topology_hint_type
+      value: spine
+  digital_twin:
+    environment: act
+    node_type: veos
+    ip_addr: 192.168.0.10/24
+    version: 4.33.3M
+    username: cvpadmin
+    password: cvp123!
+    internet_access: true
+ntp:
+  servers:
+  - name: time.google.com
+    preferred: true
+  vrf: default
+prefix_lists:
+- name: PL-LOOPBACKS-EVPN-OVERLAY
+  sequence_numbers:
+  - sequence: 10
+    action: permit 10.1.255.0/24 eq 32
+route_maps:
+- name: RM-CONN-2-BGP
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    match:
+    - ip address prefix-list PL-LOOPBACKS-EVPN-OVERLAY
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '65100'
+  router_id: 10.1.255.1
+  maximum_paths:
+    paths: 4
+  updates:
+    wait_install: true
+  bgp:
+    default:
+      ipv4_unicast: false
+  peer_groups:
+  - name: IPv4-UNDERLAY-PEERS
+    metadata:
+      type: ipv4
+    send_community: all
+    maximum_routes: 256000
+  - name: EVPN-OVERLAY-PEERS
+    metadata:
+      type: evpn
+    next_hop_unchanged: true
+    update_source: Loopback0
+    bfd: true
+    ebgp_multihop: 3
+    send_community: all
+    maximum_routes: 0
+  neighbors:
+  - ip_address: 10.1.0.9
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65101'
+    metadata:
+      peer: dc1-leaf1
+    description: dc1-leaf1_Ethernet49/1
+  - ip_address: 10.1.0.13
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65101'
+    metadata:
+      peer: dc1-leaf2
+    description: dc1-leaf2_Ethernet49/1
+  - ip_address: 10.1.0.17
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65102'
+    metadata:
+      peer: dc1-leaf3
+    description: dc1-leaf3_Ethernet49/1
+  - ip_address: 10.1.0.21
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65102'
+    metadata:
+      peer: dc1-leaf4
+    description: dc1-leaf4_Ethernet49/1
+  - ip_address: 10.1.0.25
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65103'
+    metadata:
+      peer: dc1-bord1
+    description: dc1-bord1_Ethernet49/1
+  - ip_address: 10.1.0.29
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '65103'
+    metadata:
+      peer: dc1-bord2
+    description: dc1-bord2_Ethernet49/1
+  - ip_address: 10.1.255.9
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65103'
+    metadata:
+      peer: dc1-bord1
+    description: dc1-bord1_Loopback0
+  - ip_address: 10.1.255.10
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65103'
+    metadata:
+      peer: dc1-bord2
+    description: dc1-bord2_Loopback0
+  - ip_address: 10.1.255.5
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65101'
+    metadata:
+      peer: dc1-leaf1
+    description: dc1-leaf1_Loopback0
+  - ip_address: 10.1.255.6
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65101'
+    metadata:
+      peer: dc1-leaf2
+    description: dc1-leaf2_Loopback0
+  - ip_address: 10.1.255.7
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65102'
+    metadata:
+      peer: dc1-leaf3
+    description: dc1-leaf3_Loopback0
+  - ip_address: 10.1.255.8
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '65102'
+    metadata:
+      peer: dc1-leaf4
+    description: dc1-leaf4_Loopback0
+  redistribute:
+    connected:
+      enabled: true
+      route_map: RM-CONN-2-BGP
+  address_family_evpn:
+    peer_groups:
+    - name: EVPN-OVERLAY-PEERS
+      activate: true
+  address_family_ipv4:
+    peer_groups:
+    - name: IPv4-UNDERLAY-PEERS
+      activate: true
+    - name: EVPN-OVERLAY-PEERS
+      activate: false
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: none
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: default
+  ip_routing: false

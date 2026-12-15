@@ -1,0 +1,82 @@
+---
+# Ansible connectivity
+ansible_connection: ansible.netcommon.httpapi
+ansible_network_os: arista.eos.eos
+ansible_user: cvpadmin
+ansible_password: "cvp123!"
+ansible_become: true
+ansible_become_method: enable
+ansible_httpapi_use_ssl: true
+ansible_httpapi_validate_certs: false
+
+# Local users (AVD v6 format)
+aaa_settings:
+  local_users:
+    - name: cvpadmin
+      privilege: 15
+      role: network-admin
+      sha512_password: "$6$cmJdDbUw4kLx0dD7$RsIxHRKYhsdvauZqf.HedyclaQzfFNUGsPoi19XoFLfWTZL9tDB/jTFeBcpclcie7D3KRv0QZcgrkzNYXu8zl0"
+
+# Management eAPI
+management_eapi:
+  enabled: true
+
+# OOB Management
+mgmt_interface_settings:
+  interface: Management1
+  vrf: default
+
+# DNS (AVD v6 format)
+dns_settings:
+  servers:
+    - ip_address: 169.254.169.254
+      vrf: default
+
+# NTP (AVD v6 format)
+ntp_settings:
+  server_vrf: default
+  servers:
+    - name: time.google.com
+
+# CVaaS / TerminAttr (via custom eos_cli since cv_settings.cloud_clusters not yet supported)
+custom_structured_configuration_eos_cli: |
+  daemon TerminAttr
+   exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent -taillogs
+   no shutdown
+
+# Digital Twin (PREVIEW)
+digital_twin:
+  environment: act
+  fabric:
+    act_username: cvpadmin
+    act_password: "cvp123!"
+    act_internet_access: true
+    act_ensure_eapi_access: true
+    act_os_version: 4.34.5M
+
+# Platform settings — map hardware platforms to ACT vEOS node types
+platform_settings:
+  - platforms: [7500R3]
+    digital_twin:
+      act_node_type: veos
+  - platforms: [7050SX3-48YC8]
+    digital_twin:
+      act_node_type: veos
+  - platforms: [7280SR3-48YC8]
+    digital_twin:
+      act_node_type: veos
+  - platforms: [720XP-48Y6]
+    digital_twin:
+      act_node_type: veos
+  - platforms: [750-X3]
+    digital_twin:
+      act_node_type: veos
+
+# Generate CV tags
+generate_cv_tags:
+  topology_hints: true
+
+# Documentation
+eos_designs_documentation:
+  topology_csv: true
+  p2p_links_csv: true
