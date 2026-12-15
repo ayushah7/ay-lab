@@ -8,7 +8,7 @@
       ansible.builtin.import_role:
         name: arista.avd.cv_deploy
       vars:
-        cv_server: "{{ lookup('env', 'CVP_SERVER') | default('10.18.138.139', true) }}"
+        cv_server: "{{ lookup('env', 'ONPREM_CV_SERVER') | default('192.168.0.5', true) }}"
         cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
         cv_submit_workspace: true
         cv_run_change_control: true
@@ -23,7 +23,7 @@
       ansible.builtin.import_role:
         name: arista.avd.cv_deploy
       vars:
-        cv_server: "{{ lookup('env', 'CVP_SERVER') | default('10.18.138.139', true) }}"
+        cv_server: "{{ lookup('env', 'ONPREM_CV_SERVER') | default('192.168.0.5', true) }}"
         cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
         cv_submit_workspace: true
         cv_run_change_control: true
@@ -38,7 +38,7 @@
       ansible.builtin.import_role:
         name: arista.avd.cv_deploy
       vars:
-        cv_server: "{{ lookup('env', 'CVP_SERVER') | default('10.18.138.139', true) }}"
+        cv_server: "{{ lookup('env', 'ONPREM_CV_SERVER') | default('192.168.0.5', true) }}"
         cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
         cv_submit_workspace: true
         cv_run_change_control: true

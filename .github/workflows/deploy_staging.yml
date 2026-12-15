@@ -15,7 +15,7 @@ jobs:
     name: Staging Pipeline
     runs-on: self-hosted
     env:
-      CVP_SERVER: ${{ secrets.CVP_SERVER }}
+      ONPREM_CV_SERVER: ${{ secrets.ONPREM_CV_SERVER }}
       CVP_TOKEN: ${{ secrets.CVP_TOKEN }}
     steps:
       - name: Checkout
