@@ -10,8 +10,7 @@
       vars:
         cv_server: "{{ lookup('env', 'ONPREM_CV_SERVER') | default('192.168.0.5', true) }}"
         cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
-        structured_configs_dir_name: "digital_twin/intended/structured_configs"
-        configs_dir_name: "digital_twin/intended/configs"
+        output_dir_name: "digital_twin/intended"
         cv_submit_workspace: true
         cv_run_change_control: true
         cv_verify_certs: false
@@ -27,8 +26,7 @@
       vars:
         cv_server: "{{ lookup('env', 'ONPREM_CV_SERVER') | default('192.168.0.5', true) }}"
         cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
-        structured_configs_dir_name: "digital_twin/intended/structured_configs"
-        configs_dir_name: "digital_twin/intended/configs"
+        output_dir_name: "digital_twin/intended"
         cv_submit_workspace: true
         cv_run_change_control: true
         cv_verify_certs: false
@@ -44,8 +42,7 @@
       vars:
         cv_server: "{{ lookup('env', 'ONPREM_CV_SERVER') | default('192.168.0.5', true) }}"
         cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
-        structured_configs_dir_name: "digital_twin/intended/structured_configs"
-        configs_dir_name: "digital_twin/intended/configs"
+        output_dir_name: "digital_twin/intended"
         cv_submit_workspace: true
         cv_run_change_control: true
         cv_verify_certs: false
