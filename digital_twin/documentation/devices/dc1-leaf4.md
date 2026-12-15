@@ -932,5 +932,8 @@ ip address virtual source-nat vrf PROD address 10.255.10.8
 
 ```eos
 !
+daemon TerminAttr
+ exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910 -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs
+ no shutdown
 
 ```

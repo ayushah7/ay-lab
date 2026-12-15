@@ -6,7 +6,10 @@
     avd_digital_twin_mode: true
     output_dir_name: "digital_twin/intended"
     documentation_dir_name: "digital_twin/documentation"
-    custom_structured_configuration_eos_cli: ""
+    custom_structured_configuration_eos_cli: |
+      daemon TerminAttr
+       exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910 -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs
+       no shutdown
   tasks:
     - name: Generate AVD structured configs
       ansible.builtin.import_role:
@@ -22,7 +25,10 @@
     avd_digital_twin_mode: true
     output_dir_name: "digital_twin/intended"
     documentation_dir_name: "digital_twin/documentation"
-    custom_structured_configuration_eos_cli: ""
+    custom_structured_configuration_eos_cli: |
+      daemon TerminAttr
+       exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910 -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs
+       no shutdown
   tasks:
     - name: Generate AVD structured configs
       ansible.builtin.import_role:
@@ -38,7 +44,10 @@
     avd_digital_twin_mode: true
     output_dir_name: "digital_twin/intended"
     documentation_dir_name: "digital_twin/documentation"
-    custom_structured_configuration_eos_cli: ""
+    custom_structured_configuration_eos_cli: |
+      daemon TerminAttr
+       exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910 -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs
+       no shutdown
   tasks:
     - name: Generate AVD structured configs
       ansible.builtin.import_role:

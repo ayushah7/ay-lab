@@ -502,5 +502,8 @@ route-map RM-CONN-2-BGP permit 10
 
 ```eos
 !
+daemon TerminAttr
+ exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910 -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs
+ no shutdown
 
 ```
