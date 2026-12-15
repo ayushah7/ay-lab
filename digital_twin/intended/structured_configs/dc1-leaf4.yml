@@ -1,22 +1,9 @@
 aaa_root:
   disabled: true
 config_end: true
-daemon_terminattr:
-  cvaddrs:
-  - 192.168.0.5:9910
-  cvauth:
-    method: token
-    token_file: /tmp/token
-  cvsourceintf: Management1
-  cvvrf: default
-  disable_aaa: true
-  ingestexclude: /Sysdb/cell/1/agent,/Sysdb/cell/2/agent
-  smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
-eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
-  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
-  -taillogs\n no shutdown\n"
+eos_cli: ''
 ethernet_interfaces:
 - name: Ethernet55/1
   description: MLAG_dc1-leaf3_Ethernet55/1
@@ -154,7 +141,7 @@ metadata:
     environment: act
     node_type: veos
     ip_addr: 192.168.0.15/24
-    version: 4.33.3M
+    version: 4.34.5M
     username: cvpadmin
     password: cvp123!
     internet_access: true

@@ -3,7 +3,7 @@ nodes:
 - campus-leaf1:
     node_type: veos
     ip_addr: 192.168.0.28/24
-    version: 4.33.3M
+    version: 4.34.5M
     internet_access: true
     ports:
     - Ethernet11
@@ -14,7 +14,7 @@ nodes:
 - campus-leaf2:
     node_type: veos
     ip_addr: 192.168.0.29/24
-    version: 4.33.3M
+    version: 4.34.5M
     internet_access: true
     ports:
     - Ethernet49/1
@@ -24,7 +24,7 @@ nodes:
 - campus-leaf3:
     node_type: veos
     ip_addr: 192.168.0.30/24
-    version: 4.33.3M
+    version: 4.34.5M
     internet_access: true
     ports:
     - Ethernet11
@@ -35,7 +35,7 @@ nodes:
 - campus-leaf4:
     node_type: veos
     ip_addr: 192.168.0.31/24
-    version: 4.33.3M
+    version: 4.34.5M
     internet_access: true
     ports:
     - Ethernet49/1
@@ -45,7 +45,7 @@ nodes:
 - campus-spine1:
     node_type: veos
     ip_addr: 192.168.0.26/24
-    version: 4.33.3M
+    version: 4.34.5M
     internet_access: true
     ports:
     - Ethernet1
@@ -57,7 +57,7 @@ nodes:
 - campus-spine2:
     node_type: veos
     ip_addr: 192.168.0.27/24
-    version: 4.33.3M
+    version: 4.34.5M
     internet_access: true
     ports:
     - Ethernet1
