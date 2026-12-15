@@ -1,56 +1,45 @@
 ---
-# Deploy configs to on-prem CVP
-
 - name: Deploy to On-Prem CVP - DC1
   hosts: DC1_FABRIC
+  connection: local
   gather_facts: false
   tasks:
-    - name: Generate AVD structured configs
-      ansible.builtin.import_role:
-        name: arista.avd.eos_designs
-    - name: Generate device configs
-      ansible.builtin.import_role:
-        name: arista.avd.eos_cli_config_gen
-    - name: Deploy to on-prem CVP
+    - name: Deploy configurations and tags to CloudVision
       ansible.builtin.import_role:
         name: arista.avd.cv_deploy
       vars:
-        cv_server: "{{ lookup('env', 'CVP_SERVER') }}"
-        cv_token: "{{ lookup('env', 'CVP_TOKEN') }}"
-        cv_register_detailed_results: true
+        cv_server: "{{ lookup('env', 'CVP_SERVER') | default('10.18.138.139', true) }}"
+        cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
+        cv_submit_workspace: true
+        cv_run_change_control: true
+        cv_verify_certs: false
 
 - name: Deploy to On-Prem CVP - DC2
   hosts: DC2_FABRIC
+  connection: local
   gather_facts: false
   tasks:
-    - name: Generate AVD structured configs
-      ansible.builtin.import_role:
-        name: arista.avd.eos_designs
-    - name: Generate device configs
-      ansible.builtin.import_role:
-        name: arista.avd.eos_cli_config_gen
-    - name: Deploy to on-prem CVP
+    - name: Deploy configurations and tags to CloudVision
       ansible.builtin.import_role:
         name: arista.avd.cv_deploy
       vars:
-        cv_server: "{{ lookup('env', 'CVP_SERVER') }}"
-        cv_token: "{{ lookup('env', 'CVP_TOKEN') }}"
-        cv_register_detailed_results: true
+        cv_server: "{{ lookup('env', 'CVP_SERVER') | default('10.18.138.139', true) }}"
+        cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
+        cv_submit_workspace: true
+        cv_run_change_control: true
+        cv_verify_certs: false
 
 - name: Deploy to On-Prem CVP - Campus
   hosts: CAMPUS_FABRIC
+  connection: local
   gather_facts: false
   tasks:
-    - name: Generate AVD structured configs
-      ansible.builtin.import_role:
-        name: arista.avd.eos_designs
-    - name: Generate device configs
-      ansible.builtin.import_role:
-        name: arista.avd.eos_cli_config_gen
-    - name: Deploy to on-prem CVP
+    - name: Deploy configurations and tags to CloudVision
       ansible.builtin.import_role:
         name: arista.avd.cv_deploy
       vars:
-        cv_server: "{{ lookup('env', 'CVP_SERVER') }}"
-        cv_token: "{{ lookup('env', 'CVP_TOKEN') }}"
-        cv_register_detailed_results: true
+        cv_server: "{{ lookup('env', 'CVP_SERVER') | default('10.18.138.139', true) }}"
+        cv_token: "{{ lookup('env', 'CVP_TOKEN') | default(lookup('file', playbook_dir ~ '/token.tok'), true) }}"
+        cv_submit_workspace: true
+        cv_run_change_control: true
+        cv_verify_certs: false
