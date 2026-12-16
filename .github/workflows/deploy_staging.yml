@@ -10,6 +10,9 @@ concurrency:
   group: staging
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   staging:
     name: Staging Pipeline
