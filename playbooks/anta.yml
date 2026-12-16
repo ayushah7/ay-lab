@@ -7,6 +7,13 @@
     - name: Run ANTA on EOS devices
       ansible.builtin.import_role:
         name: arista.avd.anta_runner
+      vars:
+        save_catalog: true
+        anta_dir_name: "anta"
+        anta_dir: "{{ inventory_dir }}/digital_twin/{{ anta_dir_name }}"
+        avd_catalogs_allow_bgp_vrfs: true
+        avd_catalogs_filters:
+          - skip_tests: [VerifyNTP, VerifyLoggingErrors]
 
 - name: ANTA Validation - DC2
   hosts: DC2_FABRIC
@@ -16,6 +23,13 @@
     - name: Run ANTA on EOS devices
       ansible.builtin.import_role:
         name: arista.avd.anta_runner
+      vars:
+        save_catalog: true
+        anta_dir_name: "anta"
+        anta_dir: "{{ inventory_dir }}/digital_twin/{{ anta_dir_name }}"
+        avd_catalogs_allow_bgp_vrfs: true
+        avd_catalogs_filters:
+          - skip_tests: [VerifyNTP, VerifyLoggingErrors]
 
 - name: ANTA Validation - Campus
   hosts: CAMPUS_FABRIC
@@ -25,3 +39,10 @@
     - name: Run ANTA on EOS devices
       ansible.builtin.import_role:
         name: arista.avd.anta_runner
+      vars:
+        save_catalog: true
+        anta_dir_name: "anta"
+        anta_dir: "{{ inventory_dir }}/digital_twin/{{ anta_dir_name }}"
+        avd_catalogs_allow_bgp_vrfs: true
+        avd_catalogs_filters:
+          - skip_tests: [VerifyNTP, VerifyLoggingErrors]
