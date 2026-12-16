@@ -1,11 +1,18 @@
 aaa_root:
   disabled: true
 config_end: true
+daemon_terminattr:
+  cvaddrs:
+  - apiserver.cv-prod-us-4.arista.io:443
+  cvauth:
+    method: token-secure
+    token_file: /tmp/onboarding-token
+  cvsourceintf: Management1
+  cvvrf: default
+  disable_aaa: true
+  smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
-eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
-  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
-  -taillogs\n no shutdown\n"
 ethernet_interfaces:
 - name: Ethernet1
   description: P2P_dc2-leaf1_Ethernet50/1
@@ -73,7 +80,7 @@ management_api_http:
   enable_vrfs:
   - name: default
 management_interfaces:
-- name: Management0
+- name: Management1
   description: OOB_MANAGEMENT
   shutdown: false
   vrf: default
@@ -202,8 +209,6 @@ router_bgp:
 service_routing_protocols_model: multi-agent
 spanning_tree:
   mode: none
-tcam_profile:
-  system: vxlan-routing
 transceiver_qsfp_default_mode_4x10: true
 vlan_internal_order:
   allocation: ascending

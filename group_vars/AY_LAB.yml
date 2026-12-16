@@ -38,11 +38,16 @@ ntp_settings:
   servers:
     - name: time.google.com
 
-# CVaaS / TerminAttr (via custom eos_cli since cv_settings.cloud_clusters not yet supported)
-custom_structured_configuration_eos_cli: |
-  daemon TerminAttr
-   exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent -taillogs
-   no shutdown
+# CVaaS streaming (prod)
+cv_settings:
+  cvaas:
+    enabled: true
+    clusters:
+      - name: cvaas
+        region: us-4
+        token_file: /tmp/onboarding-token
+  terminattr:
+    disable_aaa: true
 
 # Digital Twin (PREVIEW)
 digital_twin:

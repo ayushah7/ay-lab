@@ -1,0 +1,64 @@
+---
+all:
+  children:
+    DUAL_CAMPUS:
+      vars:
+        ansible_connection: ansible.netcommon.httpapi
+        ansible_network_os: arista.eos.eos
+        ansible_user: cvpadmin
+        ansible_password: cvp123!
+        ansible_become: true
+        ansible_become_method: enable
+        ansible_httpapi_use_ssl: true
+        ansible_httpapi_validate_certs: false
+      children:
+        DC1_FABRIC:
+          hosts:
+            dc1-spine1:
+              ansible_host: 10.18.166.239
+            dc1-spine2:
+              ansible_host: 10.18.167.5
+            dc1-leaf1:
+              ansible_host: 10.18.166.235
+            dc1-leaf2:
+              ansible_host: 10.18.167.3
+            dc1-leaf3:
+              ansible_host: 10.18.166.237
+            dc1-leaf4:
+              ansible_host: 10.18.167.7
+            dc1-bord1:
+              ansible_host: 10.18.166.216
+            dc1-bord2:
+              ansible_host: 10.18.167.0
+            dc1-oleaf1:
+              ansible_host: 10.18.167.9
+            dc1-oleaf2:
+              ansible_host: 10.18.166.215
+        DC2_FABRIC:
+          hosts:
+            dc2-spine1:
+              ansible_host: 10.18.167.8
+            dc2-spine2:
+              ansible_host: 10.18.166.240
+            dc2-leaf1:
+              ansible_host: 10.18.166.238
+            dc2-leaf2:
+              ansible_host: 10.18.166.217
+            dc2-leaf3:
+              ansible_host: 10.18.167.6
+            dc2-leaf4:
+              ansible_host: 10.18.166.211
+        CAMPUS_FABRIC:
+          hosts:
+            campus-spine1:
+              ansible_host: 10.18.166.233
+            campus-spine2:
+              ansible_host: 10.18.167.4
+            campus-leaf1:
+              ansible_host: 10.18.167.2
+            campus-leaf2:
+              ansible_host: 10.18.166.231
+            campus-leaf3:
+              ansible_host: 10.18.166.210
+            campus-leaf4:
+              ansible_host: 10.18.166.234

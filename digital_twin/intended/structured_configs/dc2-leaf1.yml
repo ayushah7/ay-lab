@@ -1,10 +1,17 @@
 aaa_root:
   disabled: true
 config_end: true
+daemon_terminattr:
+  cvaddrs:
+  - 192.168.0.5:9910
+  cvauth:
+    method: token
+    token_file: /tmp/token
+  cvvrf: default
+  disable_aaa: true
+  smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
-eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910
-  -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs\n no shutdown\n"
 ethernet_interfaces:
 - name: Ethernet55/1
   description: MLAG_dc2-leaf2_Ethernet55/1

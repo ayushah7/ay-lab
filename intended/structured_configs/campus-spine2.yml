@@ -1,11 +1,18 @@
 aaa_root:
   disabled: true
 config_end: true
+daemon_terminattr:
+  cvaddrs:
+  - apiserver.cv-prod-us-4.arista.io:443
+  cvauth:
+    method: token-secure
+    token_file: /tmp/onboarding-token
+  cvsourceintf: Management1
+  cvvrf: default
+  disable_aaa: true
+  smashexcludes: ale,flexCounter,hardware,kni,pulse,strata
 enable_password:
   disabled: true
-eos_cli: "daemon TerminAttr\n exec /usr/bin/TerminAttr -cvaddr=apiserver.cv-prod-us-4.arista.io:443 -cvauth=token-secure,/tmp/onboarding-token
-  -cvvrf=default -disableaaa -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -ingestexclude=/Sysdb/cell/1/agent,/Sysdb/cell/2/agent
-  -taillogs\n no shutdown\n"
 ethernet_interfaces:
 - name: Ethernet1
   description: L2_campus-leaf1_Ethernet50/1
