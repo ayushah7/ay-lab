@@ -14,12 +14,9 @@ permissions:
   contents: write
 
 jobs:
-  staging:
-    name: Staging - Digital Twin
+  build-dt:
+    name: Build DT Configs
     runs-on: self-hosted
-    env:
-      ONPREM_CV_SERVER: ${{ secrets.ONPREM_CV_SERVER }}
-      CVP_TOKEN: ${{ secrets.CVP_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,15 +32,71 @@ jobs:
           ansible-galaxy collection install -r requirements.yml --force
 
       - name: Build digital twin configs
-        id: build
         run: ansible-playbook -i inventory.yml playbooks/build_dt.yml
 
+      - name: Upload DT configs
+        uses: actions/upload-artifact@v4
+        with:
+          name: dt-configs
+          path: digital_twin/
+
+  deploy-dt:
+    name: Deploy to Dev CVP
+    needs: build-dt
+    runs-on: self-hosted
+    env:
+      ONPREM_CV_SERVER: ${{ secrets.ONPREM_CV_SERVER }}
+      CVP_TOKEN: ${{ secrets.CVP_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download DT configs
+        uses: actions/download-artifact@v4
+        with:
+          name: dt-configs
+          path: digital_twin/
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml --force
+
       - name: Deploy to on-prem CVP
-        id: deploy
         run: ansible-playbook -i inventory.yml playbooks/deploy_onprem.yml
 
+  validate:
+    name: ANTA Validation
+    needs: deploy-dt
+    runs-on: self-hosted
+    env:
+      CVP_TOKEN: ${{ secrets.CVP_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download DT configs
+        uses: actions/download-artifact@v4
+        with:
+          name: dt-configs
+          path: digital_twin/
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml --force
+
       - name: Run ANTA validation
-        id: anta
         run: ansible-playbook -i inventory.yml playbooks/anta.yml
 
       - name: Commit ANTA results
@@ -55,20 +108,9 @@ jobs:
           git diff --cached --quiet || git commit -m "ci: update ANTA validation results [skip ci]"
           git push
 
-      - name: Post staging summary
-        if: always()
-        run: |
-          echo "## Staging Results (Digital Twin)" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Step | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Build DT | ${{ steps.build.outcome }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Deploy On-Prem | ${{ steps.deploy.outcome }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| ANTA Validation | ${{ steps.anta.outcome }} |" >> $GITHUB_STEP_SUMMARY
-
-  production:
-    name: Production - CVaaS
-    needs: staging
+  deploy-prod:
+    name: Deploy to CVaaS
+    needs: validate
     runs-on: self-hosted
     environment: production
     steps:
@@ -98,11 +140,32 @@ jobs:
         if: always()
         run: rm -f /tmp/cvaas-token
 
-      - name: Post production summary
+  validate-prod:
+    name: ANTA Prod Validation
+    needs: deploy-prod
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml --force
+
+      - name: Run ANTA on prod devices
+        run: ansible-playbook -i inventory.yml playbooks/anta_prod.yml
+
+      - name: Commit prod ANTA results
         if: always()
         run: |
-          echo "## Production Deployment" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**CVaaS:** cv-prod-us-4.arista.io" >> $GITHUB_STEP_SUMMARY
-          echo "**Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add anta_production/
+          git diff --cached --quiet || git commit -m "ci: update prod ANTA validation results [skip ci]"
+          git push
