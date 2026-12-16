@@ -44,13 +44,14 @@ jobs:
         continue-on-error: true
         run: ansible-playbook -i inventory.yml playbooks/anta.yml
 
-      - name: Upload ANTA results
+      - name: Commit ANTA results
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: anta-results
-          path: digital_twin/anta/
-          retention-days: 30
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add digital_twin/anta/
+          git diff --cached --quiet || git commit -m "ci: update ANTA validation results [skip ci]"
+          git push
 
       - name: Post step summary
         if: always()
