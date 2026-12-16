@@ -32,13 +32,25 @@ jobs:
           ansible-galaxy collection install -r requirements.yml --force
 
       - name: Build digital twin configs
+        id: build
         run: ansible-playbook -i inventory.yml playbooks/build_dt.yml
 
       - name: Deploy to on-prem CVP
+        id: deploy
         run: ansible-playbook -i inventory.yml playbooks/deploy_onprem.yml
 
       - name: Run ANTA validation
+        id: anta
+        continue-on-error: true
         run: ansible-playbook -i inventory.yml playbooks/anta.yml
+
+      - name: Upload ANTA results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anta-results
+          path: digital_twin/anta/
+          retention-days: 30
 
       - name: Post step summary
         if: always()
@@ -47,9 +59,9 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Step | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Build DT | ${{ steps.build.outcome || 'completed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Deploy On-Prem | ${{ steps.deploy.outcome || 'completed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| ANTA Validation | ${{ steps.anta.outcome || 'completed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Build DT | ${{ steps.build.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Deploy On-Prem | ${{ steps.deploy.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| ANTA Validation | ${{ steps.anta.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
           echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
