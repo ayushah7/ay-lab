@@ -1,5 +1,5 @@
 ---
-name: Staging - Build DT, Deploy On-Prem, ANTA
+name: Staging & Production Pipeline
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
       - main
 
 concurrency:
-  group: staging
+  group: deploy
   cancel-in-progress: false
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   staging:
-    name: Staging Pipeline
+    name: Staging - Digital Twin
     runs-on: self-hosted
     env:
       ONPREM_CV_SERVER: ${{ secrets.ONPREM_CV_SERVER }}
@@ -44,7 +44,6 @@ jobs:
 
       - name: Run ANTA validation
         id: anta
-        continue-on-error: true
         run: ansible-playbook -i inventory.yml playbooks/anta.yml
 
       - name: Commit ANTA results
@@ -56,16 +55,54 @@ jobs:
           git diff --cached --quiet || git commit -m "ci: update ANTA validation results [skip ci]"
           git push
 
-      - name: Post step summary
+      - name: Post staging summary
         if: always()
         run: |
-          echo "## Staging Pipeline Results" >> $GITHUB_STEP_SUMMARY
+          echo "## Staging Results (Digital Twin)" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Step | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| Build DT | ${{ steps.build.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Deploy On-Prem | ${{ steps.deploy.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| ANTA Validation | ${{ steps.anta.outcome }} |" >> $GITHUB_STEP_SUMMARY
+
+  production:
+    name: Production - CVaaS
+    needs: staging
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml --force
+
+      - name: Build prod configs
+        run: ansible-playbook -i inventory.yml playbooks/build.yml
+
+      - name: Write CVaaS token
+        run: echo "${{ secrets.CVAAS_TOKEN }}" > /tmp/cvaas-token
+
+      - name: Deploy to CVaaS
+        run: ansible-playbook -i inventory.yml playbooks/deploy_cvp.yml
+
+      - name: Cleanup token
+        if: always()
+        run: rm -f /tmp/cvaas-token
+
+      - name: Post production summary
+        if: always()
+        run: |
+          echo "## Production Deployment" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**CVaaS:** cv-prod-us-4.arista.io" >> $GITHUB_STEP_SUMMARY
+          echo "**Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
           echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
