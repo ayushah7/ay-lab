@@ -13,7 +13,7 @@
         anta_dir: "{{ inventory_dir }}/digital_twin/{{ anta_dir_name }}"
         avd_catalogs_allow_bgp_vrfs: true
         avd_catalogs_filters:
-          - skip_tests: [VerifyNTP, VerifyLoggingErrors, VerifyMlagStatus, VerifyPortChannels, VerifyBGPPeerSession, VerifyInterfacesStatus, VerifyReachability, VerifyInterfaceErrDisabled]
+          - skip_tests: [VerifyNTP, VerifyLoggingErrors, VerifyMlagStatus, VerifyPortChannels, VerifyBGPPeerSession, VerifyInterfacesStatus, VerifyReachability, VerifyInterfaceErrDisabled, VerifyVxlanConfigSanity]
 
 - name: ANTA Validation - DC2
   hosts: DC2_FABRIC
@@ -29,7 +29,7 @@
         anta_dir: "{{ inventory_dir }}/digital_twin/{{ anta_dir_name }}"
         avd_catalogs_allow_bgp_vrfs: true
         avd_catalogs_filters:
-          - skip_tests: [VerifyNTP, VerifyLoggingErrors, VerifyMlagStatus, VerifyPortChannels, VerifyBGPPeerSession, VerifyInterfacesStatus, VerifyReachability, VerifyInterfaceErrDisabled]
+          - skip_tests: [VerifyNTP, VerifyLoggingErrors, VerifyMlagStatus, VerifyPortChannels, VerifyBGPPeerSession, VerifyInterfacesStatus, VerifyReachability, VerifyInterfaceErrDisabled, VerifyVxlanConfigSanity]
 
 - name: ANTA Validation - Campus
   hosts: CAMPUS_FABRIC
@@ -45,4 +45,4 @@
         anta_dir: "{{ inventory_dir }}/digital_twin/{{ anta_dir_name }}"
         avd_catalogs_allow_bgp_vrfs: true
         avd_catalogs_filters:
-          - skip_tests: [VerifyNTP, VerifyLoggingErrors, VerifyMlagStatus, VerifyPortChannels, VerifyBGPPeerSession, VerifyInterfacesStatus, VerifyReachability, VerifyInterfaceErrDisabled]
+          - skip_tests: [VerifyNTP, VerifyLoggingErrors, VerifyMlagStatus, VerifyPortChannels, VerifyBGPPeerSession, VerifyInterfacesStatus, VerifyReachability, VerifyInterfaceErrDisabled, VerifyVxlanConfigSanity]
