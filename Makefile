@@ -2,7 +2,8 @@
        deploy-cvp deploy-cvp-dc1 deploy-cvp-dc2 deploy-cvp-campus \
        deploy-onprem deploy-onprem-dc1 deploy-onprem-dc2 deploy-onprem-campus \
        anta anta-dc1 anta-dc2 anta-campus \
-       onboard staging clean
+       onboard onboard-prod onboard-dev add-disableaaa-dev \
+       lab-setup staging clean
 
 ANSIBLE_PLAYBOOK = ansible-playbook
 INVENTORY = -i inventory.yml
@@ -81,6 +82,32 @@ anta-campus:
 # =============================
 onboard:
 	$(ANSIBLE_PLAYBOOK) $(INVENTORY) playbooks/cvaas_onboard.yml
+
+onboard-prod:
+	cp playbooks/cvaas-onboarding-token.tok /tmp/cvaas-token
+	$(ANSIBLE_PLAYBOOK) -i onboard-inventory-prod.yml playbooks/cvaas_onboard.yml
+
+onboard-dev:
+	$(ANSIBLE_PLAYBOOK) -i onboard-inventory-dev.yml playbooks/cvaas_onboard.yml
+
+# =============================
+# Add -disableaaa to dev lab
+# =============================
+add-disableaaa-dev:
+	$(ANSIBLE_PLAYBOOK) -i onboard-inventory-dev.yml playbooks/add_disableaaa.yml
+
+# =============================
+# Full Lab Setup (after restart)
+# =============================
+lab-setup: onboard-prod add-disableaaa-dev
+	@echo ""
+	@echo "Lab setup complete!"
+	@echo "  - Prod devices onboarded to CVaaS"
+	@echo "  - Dev devices have -disableaaa"
+	@echo ""
+	@echo "Next: Start the runner on the AVD jump host"
+	@echo "  ssh cvpadmin@<jump-host-ip>"
+	@echo "  cd ~/actions-runner && ./run.sh"
 
 # =============================
 # Staging (DT build + on-prem deploy + ANTA)

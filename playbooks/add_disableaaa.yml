@@ -1,0 +1,24 @@
+---
+- name: Add -disableaaa to TerminAttr on dev lab devices
+  hosts: all
+  gather_facts: false
+  serial: 10
+  tasks:
+    - name: Get current TerminAttr config
+      arista.eos.eos_command:
+        commands:
+          - show running-config section daemon TerminAttr
+      register: ta_config
+
+    - name: Add disableaaa to TerminAttr
+      arista.eos.eos_config:
+        lines:
+          - "exec /usr/bin/TerminAttr -smashexcludes=ale,flexCounter,hardware,kni,pulse,strata -cvaddr=192.168.0.5:9910 -cvauth=token,/tmp/token -cvvrf=default -disableaaa -taillogs"
+        parents:
+          - "daemon TerminAttr"
+      when: "'-disableaaa' not in (ta_config.stdout | join(''))"
+
+    - name: Save running config
+      arista.eos.eos_command:
+        commands:
+          - write memory
